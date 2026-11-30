@@ -4,9 +4,9 @@
 
 ## Sobre o projeto
 
-O AltoAcesso foi concebido para facilitar a consulta de informações, a organização de documentos e o acompanhamento de etapas relacionadas à solicitação e à renovação de medicamentos de alto custo.
+O AltoAcesso foi concebido para facilitar a consulta de informações, a organização de documentos e o acompanhamento de etapas relacionadas à solicitação e à renovação de medicamentos de alto custo fornecidos pelo SUS (CEAF).
 
-O projeto busca explorar soluções que, futuramente, possam contribuir para reduzir deslocamentos, filas e dificuldades enfrentadas por pacientes e cuidadores. **A versão atual é uma demonstração acadêmica de interface e fluxos de uso, não um serviço de saúde em operação.**
+O projeto busca explorar soluções que, futuramente, possam contribuir para reduzir deslocamentos, filas e dificuldades enfrentadas por pacientes e cuidadores. **A versão atual é uma demonstração acadêmica 100% front-end de interface e fluxos de uso, não um serviço de saúde em operação.**
 
 ## Público-alvo
 
@@ -17,27 +17,35 @@ O projeto busca explorar soluções que, futuramente, possam contribuir para red
 ## Funcionalidades do protótipo
 
 - **Login demonstrativo por perfil:** cidadão com CPF e senha; médico com número do CRM e senha. A UF do CRM é informada no cadastro. O acesso é simulado e **não autentica a identidade do usuário**.
-- **Cadastro em etapas:** formulários com máscaras, campos de UF e validações no navegador.
+- **Cadastro em etapas:** formulários com máscaras, seletor acessível de UF e validações no navegador.
 - **Painéis por perfil:** navegação e informações apresentadas conforme o perfil selecionado.
-- **Solicitações:** consulta, filtros por período e status e acompanhamento de registros de exemplo ou salvos localmente.
-- **Documentos:** inclusão e visualização de arquivos compatíveis com os limites de armazenamento do navegador.
-- **Análise médica demonstrativa:** aprovação, reprovação ou solicitação de correção, com atualização de status no mesmo navegador.
-- **Renovação:** fluxo demonstrativo para consultar ou iniciar uma solicitação de renovação.
-- **Prescrições:** preenchimento de rascunho, inclusão de imagem de assinatura e visualização para impressão ou salvamento em PDF pelo navegador. **Não constitui prescrição médica válida nem assinatura digital certificada.**
-- **Alertas e barra contextual:** informações e contadores de pendências por perfil, calculados a partir dos dados disponíveis localmente.
+- **Solicitações:** consulta, filtros combinados por nome/CPF, período e status, acompanhamento de registros de exemplo ou salvos localmente e **exportação em CSV** das linhas visíveis.
+- **Documentos:** inclusão, visualização, download e exclusão de arquivos (PDF, JPG ou PNG de até 750 KB) compatíveis com os limites de armazenamento do navegador.
+- **Análise médica demonstrativa:** aprovação, solicitação de correção ou recusa com justificativa obrigatória, com atualização de status sincronizada entre abas no mesmo navegador.
+- **Renovação:** fluxo demonstrativo para consultar ou iniciar uma solicitação de renovação com código do médico e/ou anexo.
+- **Prescrições:** preenchimento de rascunho, inclusão de imagem de assinatura (PNG ou JPG de até 300 KB) e visualização em modelo A4 para impressão ou salvamento em PDF pelo navegador. **Não constitui prescrição médica válida nem assinatura digital certificada.**
+- **Alertas e barra contextual:** informações de prazos e contadores de pendências por perfil, calculados a partir dos dados disponíveis localmente.
 - **Recuperação de acesso:** interface demonstrativa, sem envio real de SMS ou e-mail.
-- **Interface responsiva:** adaptação para computadores e dispositivos móveis.
+- **Interface responsiva e acessível:** adaptação para computadores, tablets e celulares (320 px a 1440 px), navegação por teclado, foco visível e regiões `aria-live`.
 
 ## Tecnologias utilizadas
 
-- HTML5
-- CSS3
-- JavaScript (DOM, eventos, formulários e validações)
+- HTML5 semântico
+- CSS3 (variáveis, Flexbox, Grid, media queries e `@media print`)
+- JavaScript puro (ES6+, DOM, eventos, Constraint Validation API e `FileReader`)
 - `localStorage` e `sessionStorage` para simulações e armazenamento local
 
 **Não utiliza** back-end, banco de dados remoto, frameworks JavaScript nem integrações com Gov.br, SUS ou conselhos profissionais.
 
 ## Como executar
+
+### Acesso online (GitHub Pages)
+
+Caso a publicação esteja ativa no repositório, acesse diretamente:
+
+- `https://nauang.github.io/AltoAcesso/`
+
+### Execução local
 
 1. Clone o repositório:
 
@@ -56,15 +64,20 @@ O projeto busca explorar soluções que, futuramente, possam contribuir para red
 
 Não há dependências a instalar nem etapa de compilação.
 
+### Dados fictícios para teste
+
+- **Cidadão:** CPF `987.654.321-11` (paciente de exemplo Antônio Carlos Souza) e qualquer senha com 8 ou mais caracteres.
+- **Médico:** qualquer número de CRM com 1 a 8 dígitos (ex.: `123456`) e qualquer senha com 8 ou mais caracteres.
+
 ## Estrutura principal
 
 ```text
 AltoAcesso/
 ├── index.html        # Entrada e login demonstrativo
-├── assets/icons/     # Ícones utilizados na interface
-├── pages/            # Telas do sistema
-├── scripts/          # Lógica JavaScript
-├── styles/           # Estilos CSS
+├── assets/icons/     # Ícones SVG utilizados na interface
+├── pages/            # Telas do sistema (9 páginas)
+├── scripts/          # Lógica JavaScript modular (6 arquivos)
+├── styles/           # Estilos CSS (4 arquivos)
 ├── docs/             # Registros, exemplos e roteiro de testes
 └── README.md
 ```
@@ -82,12 +95,12 @@ O projeto se relaciona, como proposta de impacto futuro, aos seguintes ODS:
 
 | ODS | Descrição |
 |---|---|
-| **8** | Trabalho Decente e Crescimento Econômico |
+| **3** | Saúde e Bem-Estar |
 | **9** | Indústria, Inovação e Infraestrutura |
+| **10** | Redução das Desigualdades |
 | **16** | Paz, Justiça e Instituições Eficazes |
-| **17** | Parcerias e Meios de Implementação |
 
-**Impacto social pretendido:** facilitar o acompanhamento dos processos, reduzir barreiras de acesso à informação e apoiar pacientes e cuidadores.
+**Impacto social pretendido:** facilitar o acompanhamento dos processos, reduzir barreiras de acesso à informação e apoiar pacientes, idosos, pessoas com deficiência e cuidadores.
 
 ## Equipe de desenvolvimento
 
@@ -98,7 +111,8 @@ O projeto se relaciona, como proposta de impacto futuro, aos seguintes ODS:
 
 ## Disciplina
 
-- **Curso:** PI: Desenvolvimento de Sistemas Web
+- **Curso:** Engenharia da Computação (PUC-Campinas)
+- **Disciplina:** PI: Desenvolvimento de Sistemas Web
 - **Código:** 218040
 - **Turma:** 101
 - **Professor:** Fernando Luiz de Almeida Silveira
