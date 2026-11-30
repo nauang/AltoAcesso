@@ -1,56 +1,123 @@
-/* Template A4 do rascunho: DOM, localStorage e impressão nativa do navegador. */
+/* Controlador da tela isolada de pré-visualização e impressão A4 (pages/prescricao-pdf.html).
+   Depende dos globais STORAGE_KEYS, ROLES, hasValidDemoSession() e loadPrescriptionDraft()
+   expostos por scripts/storage.js (carregado antes no HTML).
+   Limitação: gera apenas rascunho impresso via window.print(), sem validade jurídica ou ICP-Brasil. */
 (function () {
   'use strict';
-  const error = document.getElementById('document-error');
-  const button = document.getElementById('print-prescription');
+
+  const errorBox = document.getElementById('document-error');
+  const printButton = document.getElementById('print-prescription');
   const article = document.getElementById('prescription-document');
 
   function showError(message) {
-    error.textContent = message;
-    error.hidden = false;
-    article.hidden = true;
-    button.disabled = true;
+    if (errorBox) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+    if (article) {
+      article.hidden = true;
+    }
+    if (printButton) {
+      printButton.disabled = true;
+    }
   }
-  // Esta rota apenas consulta o mesmo rascunho da tela de prescrição.
-  if (sessionStorage.getItem('altoacesso-demo-role') !== 'doctor' || !localStorage.getItem('token')) {
+
+  // Reutiliza hasValidDemoSession() de storage.js (em vez de checar apenas existência de chave)
+  // para aplicar exatamente a mesma regra de sessão médica usada em main.js.
+  if (!hasValidDemoSession() || sessionStorage.getItem(STORAGE_KEYS.DEMO_ROLE) !== ROLES.DOCTOR) {
     showError('Entre com o perfil médico para acessar este documento.');
     return;
   }
+
   const draft = loadPrescriptionDraft();
-  if (!draft || !draft.patient || !draft.medicine || !draft.frequency ||
-      !draft.signature || !draft.signature.data) {
+  if (
+    !draft ||
+    !draft.patient ||
+    !draft.medicine ||
+    !draft.frequency ||
+    !draft.signature ||
+    !draft.signature.data
+  ) {
     showError('Nenhum rascunho completo foi encontrado. Volte à prescrição e salve os dados.');
     return;
   }
-  const saved = new Date(draft.savedAt);
-  if (Number.isNaN(saved.getTime())) {
+
+  const savedDate = new Date(draft.savedAt);
+  if (Number.isNaN(savedDate.getTime())) {
     showError('A data do rascunho está inválida. Salve novamente a prescrição.');
     return;
   }
-  const values = {
-    'pdf-saved-date': saved.toLocaleDateString('pt-BR'),
-    'pdf-draft-reference': 'AA-RASC-' + saved.getTime().toString(36).toUpperCase(),
+
+  const doctorName =
+    draft.doctorName ||
+    sessionStorage.getItem(STORAGE_KEYS.DOCTOR_NAME) ||
+    'Não informado';
+  const doctorCrm =
+    draft.doctorCrm ||
+    sessionStorage.getItem(STORAGE_KEYS.DOCTOR_CRM) ||
+    'Não informado';
+
+  const fieldValues = {
+    'pdf-saved-date': savedDate.toLocaleDateString('pt-BR'),
+    // Converte o timestamp de gravação para base 36 para gerar um código curto e legível no cabeçalho.
+    'pdf-draft-reference': 'AA-RASC-' + savedDate.getTime().toString(36).toUpperCase(),
     'pdf-patient': draft.patient,
     'pdf-cpf': draft.cpf,
     'pdf-medicine': draft.medicine,
     'pdf-frequency': draft.frequency,
     'pdf-duration': draft.duration,
-    'pdf-doctor-name': draft.doctorName || sessionStorage.getItem('altoacesso-doctor-name') || 'Não informado',
-    'pdf-doctor-crm': draft.doctorCrm || sessionStorage.getItem('altoacesso-doctor-crm') || 'Não informado'
+    'pdf-doctor-name': doctorName,
+    'pdf-doctor-crm': doctorCrm
   };
-  Object.keys(values).forEach(function (id) {
-    document.getElementById(id).textContent = String(values[id] || '—');
+
+  Object.keys(fieldValues).forEach(function (id) {
+    const fieldEl = document.getElementById(id);
+    if (fieldEl) {
+      fieldEl.textContent = String(fieldValues[id] || '—');
+    }
   });
-  document.getElementById('pdf-doctor-signature-name').textContent = values['pdf-doctor-name'] + ' · ' + values['pdf-doctor-crm'];
-  const image = document.getElementById('pdf-signature');
-  image.addEventListener('load', function () { button.disabled = false; });
-  image.addEventListener('error', function () {showError('Não foi possível carregar a assinatura do rascunho.');});
-  article.hidden = false;
-  image.src = draft.signature.data;
-  document.title = 'AltoAcesso_Rascunho_' + saved.getFullYear() +
-    String(saved.getMonth() + 1).padStart(2, '0') + String(saved.getDate()).padStart(2, '0');
-  button.addEventListener('click', function () {
-    if (image.complete && image.naturalWidth > 0) window.print();
-    else showError('A assinatura ainda não foi carregada. Volte ao rascunho e tente novamente.');
+
+  const captionEl = document.getElementById('pdf-doctor-signature-name');
+  if (captionEl) {
+    captionEl.textContent = fieldValues['pdf-doctor-name'] + ' · ' + fieldValues['pdf-doctor-crm'];
+  }
+
+  const signatureImage = document.getElementById('pdf-signature');
+  if (!signatureImage) {
+    showError('Não foi possível carregar a assinatura do rascunho.');
+    return;
+  }
+
+  // O botão de impressão só é habilitado após o evento load da imagem Base64 para evitar
+  // que window.print() seja acionado antes da decodificação e gere um PDF sem a assinatura.
+  signatureImage.addEventListener('load', function () {
+    if (printButton) {
+      printButton.disabled = false;
+    }
   });
+
+  signatureImage.addEventListener('error', function () {
+    showError('Não foi possível carregar a assinatura do rascunho.');
+  });
+
+  if (article) {
+    article.hidden = false;
+  }
+  signatureImage.src = draft.signature.data;
+
+  // Define o título da aba com data AAAAMMDD para sugerir nome organizado ao salvar como PDF.
+  const formattedYear = String(savedDate.getFullYear());
+  const formattedMonth = String(savedDate.getMonth() + 1).padStart(2, '0');
+  const formattedDay = String(savedDate.getDate()).padStart(2, '0');
+  document.title = 'AltoAcesso_Rascunho_' + formattedYear + formattedMonth + formattedDay;
+
+  if (printButton) {
+    printButton.addEventListener('click', function () {
+      if (signatureImage.complete && signatureImage.naturalWidth > 0) {
+        window.print();
+      } else {
+        showError('A assinatura ainda não foi carregada. Volte ao rascunho e tente novamente.');
+      }
+    });
+  }
 })();

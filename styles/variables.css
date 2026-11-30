@@ -1,2 +1,30 @@
-/* Tokens visuais do protótipo AltoAcesso. */
-:root { --navy: #1e416d; --navy-dark: #15365f; --green: #2d8537; --green-soft: #eaf6e9; --blue-soft: #eaf3fb; --line: #ccd5dd; --muted: #59616c; --surface: #ffffff; --canvas: #f7f9fb; --warning: #eb7900; --warning-soft: #fff1d5; --danger: #b42a35; --danger-soft: #fdebed; --radius: 12px; }
+/* Camada 1 da cascata (variables.css -> main.css -> adaptacoes.css).
+   Também é carregada antes de prescricao-pdf.css para manter a mesma paleta
+   e tokens de contraste/arredondamento em todas as 10 telas da aplicação. */
+
+/* === Tokens de Cores, Estados e Geometria === */
+:root {
+  /* Identidade institucional e destaques primários */
+  --navy: #1e416d;
+  --navy-dark: #15365f;
+  --green: #2d8537;
+  --green-soft: #eaf6e9;
+  --blue-soft: #eaf3fb;
+
+  /* Foco de teclado (WCAG) compartilhado por botões, links e campos */
+  --focus-ring: #75a8dc;
+
+  /* Superfícies, bordas e tipografia secundária */
+  --line: #ccd5dd;
+  --muted: #59616c;
+  --surface: #ffffff;
+  --canvas: #f7f9fb;
+
+  /* Pares semânticos (cor principal + fundo suave) para status e alertas */
+  --warning: #eb7900;
+  --warning-soft: #fff1d5;
+  --danger: #b42a35;
+  --danger-soft: #fdebed;
+
+  --radius: 12px;
+}
